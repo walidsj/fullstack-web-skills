@@ -190,6 +190,7 @@ import type { router } from "#server/router";
 import { DataTable } from "@/components/DataTable";
 import { Input } from "@/components/ui/Input";
 import { orpc } from "@/lib/orpc";
+import { formatDate } from "@/utils/date";
 import { NOTE_PAGE_SIZE, noteListSchema } from "#server/modules/note.schema";
 
 type Note = InferRouterOutputs<typeof router>["note"]["list"]["items"][number];
@@ -200,7 +201,7 @@ const columns = [
   columnHelper.accessor("title", { header: "Judul" }),
   columnHelper.accessor("createdAt", {
     header: "Dibuat",
-    cell: (info) => info.getValue().toLocaleDateString("id-ID"),
+    cell: (info) => formatDate(info.getValue()),
   }),
 ];
 

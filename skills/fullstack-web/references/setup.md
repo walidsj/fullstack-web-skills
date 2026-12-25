@@ -80,6 +80,7 @@ my-app/
 │   ├── styles/
 │   │   └── globals.css
 │   └── utils/
+│       ├── date.ts
 │       ├── download-file.ts
 │       └── form-errors.ts
 └── server/                   -> #server/...
@@ -135,9 +136,9 @@ Isi tiap folder:
 ```bash
 # dependencies
 bun add react react-dom nitro \
-  @tanstack/react-query @tanstack/react-router @tanstack/react-table@^8 \
+  @tanstack/react-query @tanstack/react-router @tanstack/react-table@^8 @tanstack/redact \
   @orpc/server@beta @orpc/client@beta @orpc/tanstack-query@beta \
-  zod @t3-oss/env-core jose \
+  zod date-fns @t3-oss/env-core jose \
   react-hook-form @hookform/resolvers \
   @ui-sdk/react @ui-sdk/core cn class-variance-authority lucide-react \
   @prisma/orm-postgres@~8.0.1 @prisma/orm-target-postgres@~8.0.1 \
@@ -175,6 +176,7 @@ bun add -d vite @vitejs/plugin-react tailwindcss @tailwindcss/vite \
 ```typescript
 // vite.config.ts
 import tailwindcss from "@tailwindcss/vite";
+import { redact } from "@tanstack/redact/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
@@ -186,13 +188,14 @@ export default defineConfig({
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }), // harus sebelum react()
     react(),
+    redact(), // ganti runtime react/react-dom di bundle client dengan TanStack Redact
     tailwindcss(),
     nitro({ serverDir: "./server", preset: "bun", ignore: ["modules/**"] }),
   ],
 });
 ```
 
-Semua config Nitro ditaruh di `nitro()` di `vite.config.ts`, tanpa file `nitro.config.ts`. `serverDir` wajib diisi karena Nitro tidak memindai folder apa pun secara default. `ignore: ["modules/**"]` juga wajib: Nitro menganggap isi `server/modules/` sebagai modul Nitro, dan tanpa baris ini build gagal di file `*.schema.ts`.
+`redact()` dari `@tanstack/redact/vite` mengganti runtime `react` dan `react-dom` di bundle client saat build untuk memperkecil ukuran bundle tanpa mengubah kode aplikasi (import di kode tetap dari `"react"` dan `"react-dom"`). Untuk SPA tanpa SSR yang tidak memakai `hydrateRoot`, bisa juga pakai `redact({ features: { hydration: false } })`. Semua config Nitro ditaruh di `nitro()` di `vite.config.ts`, tanpa file `nitro.config.ts`. `serverDir` wajib diisi karena Nitro tidak memindai folder apa pun secara default. `ignore: ["modules/**"]` juga wajib: Nitro menganggap isi `server/modules/` sebagai modul Nitro, dan tanpa baris ini build gagal di file `*.schema.ts`.
 
 `index.html` di root. Judulnya ditulis langsung; env hanya dibaca lewat `clientEnv`.
 

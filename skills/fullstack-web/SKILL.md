@@ -1,6 +1,6 @@
 ---
 name: fullstack-web
-description: Pola kode untuk web app fullstack TypeScript dengan Bun, Vite, Nitro, oRPC v2, Prisma 8 + PostgreSQL, TanStack Router/Query/Table, react-hook-form, zod, @ui-sdk/react dan Tailwind v4. Pakai saat membuat proyek baru dengan stack ini, atau saat menulis, mengubah atau me-review kode di proyek yang memakainya.
+description: Pola kode untuk web app fullstack TypeScript dengan Bun, Vite, Nitro, oRPC v2, Prisma 8 + PostgreSQL, TanStack Router/Query/Table/Redact, react-hook-form, zod, date-fns, @ui-sdk/react dan Tailwind v4. Pakai saat membuat proyek baru dengan stack ini, atau saat menulis, mengubah atau me-review kode di proyek yang memakainya.
 ---
 
 # Fullstack web
@@ -23,6 +23,7 @@ Satu repo, satu `package.json`, satu server Vite: React di `src/`, API Nitro + o
 | Model, relasi, query, migration | [database.md](references/database.md) |
 | `App.tsx`, client oRPC, halaman, loader, dialog berbasis route (`<Outlet />`), state React | [routing.md](references/routing.md) |
 | Form dan error validasi per field | [form.md](references/form.md) |
+| Format, parsing, dan perhitungan tanggal/waktu (`date-fns`) | [date.md](references/date.md) |
 | Komponen di `src/components/ui/`, dialog, menu, select, popover | [ui.md](references/ui.md) |
 | Menambah komponen UI baru, katalog `@ui-sdk/react` dan komponen tambahan ala shadcn | [components.md](references/components.md) |
 | `globals.css`, warna tema, dark mode | [theme.md](references/theme.md) |
