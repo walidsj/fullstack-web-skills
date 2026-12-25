@@ -205,12 +205,127 @@ Cara kerjanya:
 
 **Hindari:**
 
-- Halaman yang ditulis di `src/components/` lalu diimpor ke route. `components/` dan features/ hanya untuk potongan seperti form, sidebar dan layout.
+- Halaman yang ditulis di `src/components/` lalu diimpor ke route. `components/` dan `features/` hanya untuk potongan seperti form, sidebar dan layout.
 - `useQuery` dengan cek `isPending` dan `error` manual di halaman. Pakai `useSuspenseQuery`.
 - `queryClient.ensureQueryData(...)` atau `fetchQuery(...)` yang sudah deprecated di TanStack Query. Pakai `queryClient.query({ ...options, staleTime: "static" })`.
 - Mencampur route manual (code-based) dengan file-based di satu proyek.
 - Layout route bersarang untuk satu halaman saja.
 - Mengedit `routeTree.gen.ts` dengan tangan.
+
+## Dialog berbasis route
+
+Pilih pola dialog berdasarkan kebutuhannya:
+
+- **Sub-route + `<Outlet />`** untuk dialog yang data-oriented (seperti Create, Update, atau detail) yang mengambil `params` (`$id`), search params, atau memuat data lewat `loader` dan `useSuspenseQuery`. Halaman daftar tetap terlihat di belakang, tombol Back menutup dialog, URL bisa di-refresh, dan tidak perlu `useState` untuk `selectedId` atau `isOpen`.
+- **Komponen `Dialog` / `AlertDialog` biasa** untuk dialog konfirmasi (seperti konfirmasi hapus di [ui.md](ui.md)), info singkat, atau dialog sederhana yang tidak butuh `loader` maupun parameter route.
+
+Halaman induk merender daftar beserta `<Outlet />`:
+
+```tsx
+// src/routes/_authed/todos.tsx  ->  halaman /todos (+ wadah dialog di <Outlet />)
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+
+import { buttonVariants } from "@/components/ui/Button";
+import { orpc } from "@/lib/orpc";
+
+export const Route = createFileRoute("/_authed/todos")({
+  loader: ({ context }) =>
+    context.queryClient.query({ ...orpc.todo.list.queryOptions(), staleTime: "static" }),
+  component: TodosPage,
+});
+
+function TodosPage() {
+  const { data: todos } = useSuspenseQuery(orpc.todo.list.queryOptions());
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Todo</h1>
+        <Link className={buttonVariants({ size: "sm" })} to="/todos/new">
+          Tambah
+        </Link>
+      </div>
+      <ul className="divide-y">
+        {todos.map((todo) => (
+          <li className="py-2" key={todo.id}>
+            <Link className="hover:underline" params={{ id: todo.id }} to="/todos/$id">
+              {todo.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Outlet />
+    </section>
+  );
+}
+```
+
+Sub-route dialog memakai `loader` dan `useSuspenseQuery` seperti halaman biasa, lalu menutup dialog dengan navigasi balik ke route induk. Sub-route Create (`todos.new.tsx`) polanya sama tanpa `params` dan `loader`.
+
+```tsx
+// src/routes/_authed/todos.$id.tsx  ->  dialog di atas /todos saat URL /todos/:id
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/Dialog";
+import { TodoForm } from "@/features/todo/TodoForm";
+import { orpc } from "@/lib/orpc";
+
+const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
+
+export const Route = createFileRoute("/_authed/todos/$id")({
+  params: {
+    parse: (params) => paramsSchema.parse(params),
+    stringify: ({ id }) => ({ id: String(id) }),
+  },
+  loader: ({ context, params }) => {
+    const options = orpc.todo.find.queryOptions({ input: { id: params.id } });
+    return context.queryClient.query({ ...options, staleTime: "static" });
+  },
+  component: EditTodoDialog,
+});
+
+function EditTodoDialog() {
+  const { id } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const { data: todo } = useSuspenseQuery(orpc.todo.find.queryOptions({ input: { id } }));
+
+  const close = () => {
+    void navigate({ search: (prev) => prev, to: "/todos" });
+  };
+
+  return (
+    <Dialog
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+      open
+    >
+      <DialogBackdrop />
+      <DialogContent>
+        <DialogTitle>Ubah todo</DialogTitle>
+        <DialogDescription>Perbarui judul todo lalu simpan perubahan.</DialogDescription>
+        <TodoForm key={todo.id} todo={todo} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+`search: (prev) => prev` menjaga filter dan halaman pagination induk (misalnya `?page=2&q=rapat`) tetap utuh saat dialog ditutup. Saat form selesai menyimpan, navigasi balik ke route induk yang sama akan otomatis menutup dialog.
+
+**Hindari:**
+
+- Menyimpan `selectedId` + `useState(false)` dan `useQuery` kondisional untuk dialog Create/Update yang butuh data dari server. Pakai sub-route + `<Outlet />` supaya tetap memakai `loader` dan `useSuspenseQuery`.
+- Membuat sub-route untuk dialog konfirmasi hapus atau dialog sederhana yang tidak punya data/parameter sendiri. Cukup pakai komponen `AlertDialog` atau `Dialog` biasa.
 
 ## State React
 

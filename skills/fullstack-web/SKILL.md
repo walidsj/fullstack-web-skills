@@ -21,7 +21,7 @@ Satu repo, satu `package.json`, satu server Vite: React di `src/`, API Nitro + o
 | Proyek baru, struktur folder, paket, config Vite/TypeScript, env, lint | [setup.md](references/setup.md) |
 | Procedure, middleware, error, handler oRPC, webhook atau route Nitro biasa | [backend.md](references/backend.md) |
 | Model, relasi, query, migration | [database.md](references/database.md) |
-| `App.tsx`, client oRPC, halaman, loader, state React | [routing.md](references/routing.md) |
+| `App.tsx`, client oRPC, halaman, loader, dialog berbasis route (`<Outlet />`), state React | [routing.md](references/routing.md) |
 | Form dan error validasi per field | [form.md](references/form.md) |
 | Komponen di `src/components/ui/`, dialog, menu, select, popover | [ui.md](references/ui.md) |
 | Menambah komponen UI baru, katalog `@ui-sdk/react` dan komponen tambahan ala shadcn | [components.md](references/components.md) |

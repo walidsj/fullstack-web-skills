@@ -110,7 +110,7 @@ export function CheckboxGroup({ className, ...props }: ComponentProps<typeof Bas
 }
 ```
 
-Untuk `Menu`, `Dialog`, `AlertDialog`, `Popover`, dan `Tooltip`, `web.css` sudah menangani permukaan popup, shadow, backdrop, posisi top layer, dan animasi buka/tutup (`data-starting-style` / `data-ending-style`). Cukup ekspor ulang dari file masing-masing; kalau nanti ada bagian yang butuh penyesuaian class global, baru ubah bagian itu jadi wrapper tipis dengan `cn`.
+Untuk `Menu`, `Dialog`, `AlertDialog`, `Popover`, dan `Tooltip`, `web.css` sudah menangani permukaan popup, shadow, backdrop, posisi top layer, dan animasi buka/tutup (`data-starting-style` / `data-ending-style`). Cukup ekspor ulang dari file masing-masing; kalau nanti ada bagian yang butuh penyesuaian class global, baru ubah bagian itu jadi wrapper tipis dengan `cn`. Untuk dialog Create/Update yang data-oriented (butuh `loader`, `params`, atau search params), pakai pola sub-route + `<Outlet />` di [routing.md](routing.md); pakai `Dialog`/`AlertDialog` langsung di komponen hanya untuk konfirmasi atau dialog sederhana.
 
 ```tsx
 // src/components/ui/Menu.tsx
