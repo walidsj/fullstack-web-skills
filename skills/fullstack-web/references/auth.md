@@ -128,11 +128,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import { Button } from "@/components/ui/Button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { loginSchema } from "#server/modules/auth.schema";
@@ -185,12 +187,11 @@ export function LoginForm() {
           render={({ field, fieldState }) => (
             <Field invalid={fieldState.invalid} name={field.name}>
               <FieldLabel>Password</FieldLabel>
-              <Input
+              <PasswordInput
                 autoComplete="current-password"
+                inputRef={field.ref}
                 onBlur={field.onBlur}
                 onValueChange={field.onChange}
-                ref={field.ref}
-                type="password"
                 value={field.value}
               />
               <FieldError>{fieldState.error?.message}</FieldError>
@@ -198,6 +199,7 @@ export function LoginForm() {
           )}
         />
         <Button className="w-full" disabled={login.isPending} type="submit">
+          {login.isPending && <Spinner />}
           Masuk
         </Button>
       </FieldGroup>
@@ -214,6 +216,7 @@ Karena cookie `httpOnly` tidak bisa dibaca dari JavaScript, cara frontend tahu s
 // src/routes/login.tsx  ->  halaman /login
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { LoginForm } from "@/features/auth/LoginForm";
 import { orpc } from "@/lib/orpc";
 
@@ -230,9 +233,15 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   return (
-    <section className="mx-auto max-w-sm space-y-4 py-12">
-      <h1 className="text-xl font-semibold">Masuk</h1>
-      <LoginForm />
+    <section className="mx-auto max-w-sm py-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Masuk</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <LoginForm />
+        </CardContent>
+      </Card>
     </section>
   );
 }
@@ -263,9 +272,9 @@ export const Route = createFileRoute("/_authed")({
 // src/features/auth/LogoutButton.tsx
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "react-hot-toast";
 
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 
 export function LogoutButton() {

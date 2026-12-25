@@ -115,7 +115,8 @@ declare module "@tanstack/react-router" {
 import type { QueryClient } from "@tanstack/react-query";
 
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
-import { Toaster } from "react-hot-toast";
+
+import { Toaster } from "@/components/ui/Toast";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -141,8 +142,15 @@ Fallback dibuat satu file per komponen, mirip `loading.tsx` dan `error.tsx` di N
 
 ```tsx
 // src/components/DefaultPending.tsx
+import { Spinner } from "@/components/ui/Spinner";
+
 export function DefaultPending() {
-  return <p className="p-4 text-sm text-muted-foreground">Memuat...</p>;
+  return (
+    <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+      <Spinner />
+      Memuat...
+    </div>
+  );
 }
 ```
 
@@ -154,6 +162,7 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 
 export function DefaultError({ error }: ErrorComponentProps) {
@@ -166,8 +175,11 @@ export function DefaultError({ error }: ErrorComponentProps) {
   }, [queryErrorResetBoundary]);
 
   return (
-    <div className="space-y-2 p-4">
-      <p className="text-sm text-danger">{message}</p>
+    <div className="flex flex-col items-start gap-3 p-4">
+      <Alert className="w-full" variant="danger">
+        <AlertTitle>Terjadi kesalahan</AlertTitle>
+        <AlertDescription>{message}</AlertDescription>
+      </Alert>
       <Button
         onClick={() => {
           void router.invalidate();

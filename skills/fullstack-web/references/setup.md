@@ -25,16 +25,24 @@ my-app/
 │   │   ├── DefaultPending.tsx
 │   │   ├── ModeToggle.tsx
 │   │   ├── ThemeProvider.tsx
-│   │   └── ui/               (komponen dasar di atas @ui-sdk)
+│   │   └── ui/               (komponen dasar di atas @ui-sdk dan komponen tambahan)
+│   │       ├── Alert.tsx
 │   │       ├── Badge.tsx
 │   │       ├── Button.tsx
+│   │       ├── Card.tsx
 │   │       ├── Checkbox.tsx
 │   │       ├── Dialog.tsx
+│   │       ├── Empty.tsx
 │   │       ├── Field.tsx
+│   │       ├── FileInput.tsx
 │   │       ├── Input.tsx
 │   │       ├── Menu.tsx
+│   │       ├── PasswordInput.tsx
 │   │       ├── Popover.tsx
 │   │       ├── Select.tsx
+│   │       ├── Spinner.tsx
+│   │       ├── Table.tsx
+│   │       ├── Toast.tsx
 │   │       └── Tooltip.tsx
 │   ├── features/             (potongan per fitur)
 │   │   ├── attachment/
@@ -113,7 +121,7 @@ Isi tiap folder:
 
 - **`src/components/`:** potongan umum yang dipakai lintas fitur, seperti layout, tema (ThemeProvider, ModeToggle) dan fallback (`DefaultPending`, `DefaultError`). Halaman tidak ditulis di sini.
 - **`src/features/<fitur>/`:** potongan yang hanya dipakai satu fitur, misalnya `features/todo/TodoForm.tsx` dan `features/auth/LoginForm.tsx`. Satu folder per fitur, file komponen langsung di dalamnya, tanpa `index.ts`. Kalau sebuah potongan mulai dipakai di beberapa fitur, pindahkan ke `src/components/`.
-- **`src/components/ui/`:** satu pintu impor untuk komponen dasar di atas `@ui-sdk/react` dengan tampilan bawaan `@ui-sdk/core/web.css`: Button, Checkbox, Input, Field, Badge, Select, Menu, Dialog (termasuk AlertDialog), Popover dan Tooltip. Varian dan penyesuaian gaya secukupnya ditaruh di sini; komponen lain mengimpor dari folder ini, bukan langsung dari `@ui-sdk`.
+- **`src/components/ui/`:** satu pintu impor untuk komponen dasar di atas `@ui-sdk/react` dengan tampilan bawaan `@ui-sdk/core/web.css` (Button, Checkbox, Input, PasswordInput, FileInput, Field, Select, Menu, Dialog, AlertDialog, Popover, Toast, Tooltip) dan komponen tambahan ala shadcn (Alert, Badge, Card, Empty, Spinner, Table, dll.; katalog lengkap di [components.md](components.md)). Komponen lain selalu mengimpor dari folder ini, bukan langsung dari `@ui-sdk`.
 - **`src/utils/`:** fungsi bantu kecil yang dipakai di beberapa tempat, misalnya `setServerErrors`.
 - **`src/lib/`:** khusus setup library: client oRPC, `queryClient` dan router.
 - **`src/routes/`:** halaman, satu file per route.
@@ -129,7 +137,7 @@ bun add react react-dom nitro \
   @orpc/server@beta @orpc/client@beta @orpc/tanstack-query@beta \
   zod @t3-oss/env-core jose \
   react-hook-form @hookform/resolvers \
-  @ui-sdk/react @ui-sdk/core cn class-variance-authority react-hot-toast lucide-react \
+  @ui-sdk/react @ui-sdk/core cn class-variance-authority lucide-react \
   @prisma/orm-postgres@~8.0.1 @prisma/orm-target-postgres@~8.0.1 \
   @prisma/orm-family-sql@~8.0.1 @prisma/orm-framework@~8.0.1 @prisma/orm-toolchain@~8.0.1 \
   pg temporal-polyfill

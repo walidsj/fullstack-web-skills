@@ -34,13 +34,13 @@ Semua komponen interaktif di bawah ini sudah tersedia di `@ui-sdk/react` beserta
 | Date Input | `DateInput.tsx` | `@ui-sdk/react/date-input` | Ketik tanggal per segmen sesuai lokal |
 | Date Picker | `DatePicker.tsx` | `@ui-sdk/react/date-picker` | Input tanggal + popup kalender (termasuk rentang) |
 | Field | `Field.tsx` | `@ui-sdk/react/field` | Hubungkan label, deskripsi, dan error validasi ([ui.md](ui.md)) |
-| File Input | `FileInput.tsx` | `@ui-sdk/react/file-input` | Pilih, seret, atau tempel file dengan validasi |
+| File Input | `FileInput.tsx` | `@ui-sdk/react/file-input` | Pilih, seret, atau tempel file dengan validasi (template di bawah, dipakai di [file-upload.md](file-upload.md)) |
 | Input | `Input.tsx` | `@ui-sdk/react/input` | Input teks satu baris; tambah `w-full` ([ui.md](ui.md)) |
 | Label | `Label.tsx` | `@ui-sdk/react/label` | Label kontrol di luar `Field` |
 | Listbox | `Listbox.tsx` | `@ui-sdk/react/listbox` | Daftar pilihan yang selalu terbuka |
 | Number Input | `NumberInput.tsx` | `@ui-sdk/react/number-input` | Input angka dengan stepper dan format lokal |
 | OTP Input | `OtpInput.tsx` | `@ui-sdk/react/otp-input` | Input kode verifikasi (paste & autofill) |
-| Password Input | `PasswordInput.tsx` | `@ui-sdk/react/password-input` | Input password dengan tombol tampil/sembunyi |
+| Password Input | `PasswordInput.tsx` | `@ui-sdk/react/password-input` | Input password dengan toggle tampil/sembunyi (template di bawah, dipakai di [auth.md](auth.md)) |
 | Radio | `Radio.tsx` | `@ui-sdk/react/radio` | Pilih satu dari beberapa opsi (`RadioGroup` + `Radio`) |
 | Rating | `Rating.tsx` | `@ui-sdk/react/rating` | Penilaian bintang utuh atau setengah |
 | Segmented Control | `SegmentedControl.tsx` | `@ui-sdk/react/segmented-control` | Pilih satu opsi dari deretan tombol dengan indikator geser |
@@ -94,7 +94,7 @@ Semua komponen interaktif di bawah ini sudah tersedia di `@ui-sdk/react` beserta
 | Meter | `Meter.tsx` | `@ui-sdk/react/meter` | Ukuran dalam rentang tertentu (kuota, kapasitas) |
 | Progress | `Progress.tsx` | `@ui-sdk/react/progress` | Kemajuan proses (tertentu atau indeterminate) |
 | Timeline | `Timeline.tsx` | `@ui-sdk/react/timeline` | Urutan kejadian berwaktu (riwayat aktivitas, status pesanan) |
-| Toast | `Toast.tsx` | `@ui-sdk/react/toast` | Notifikasi bawaan UI SDK (alternatif kalau tidak memakai `react-hot-toast`) |
+| Toast | `Toast.tsx` | `@ui-sdk/react/toast` | Notifikasi bawaan UI SDK (`Toaster` + `toast`, lihat [ui.md](ui.md)) |
 | Waterfall | `Waterfall.tsx` | `@ui-sdk/react/waterfall` | Batang waktu bertingkat (trace, request timing) |
 
 ## Katalog komponen tambahan (ala shadcn)
@@ -125,6 +125,62 @@ Komponen di bawah ini tidak ada di `@ui-sdk/react`, jadi dibuat sendiri di `src/
 | Typography | `src/components/ui/Typography.tsx` | HTML semantik | Gaya teks konsisten (`H1`–`H4`, `P`, `Blockquote`, `InlineCode`, `Lead`, `Muted`) |
 
 **Komponen Chat / AI (opsional):** kalau aplikasi punya antarmuka chat AI ala shadcn, susun komponen `MessageScroller`, `Message`, `Bubble`, `Attachment`, `Marker`, dan `Trace` di `src/features/chat/` (atau `src/components/ui/` kalau dipakai lintas fitur) dengan memanfaatkan `ScrollArea` dan `Collapsible` dari `@ui-sdk/react`.
+
+## Template wrapper `@ui-sdk/react` tambahan
+
+Contoh wrapper tipis untuk komponen `@ui-sdk/react` di luar [ui.md](ui.md) yang dipakai fitur lain di skill ini.
+
+### PasswordInput
+
+`PasswordInput` menggabungkan kontrol input native dan tombol toggle tampil/sembunyi (ikon mata sudah digambar `web.css`). `inputRef` dan `onBlur` diteruskan ke `PasswordInputControl` supaya cocok dengan `Controller` react-hook-form.
+
+```tsx
+// src/components/ui/PasswordInput.tsx
+import type { ComponentProps } from "react";
+
+import {
+  PasswordInput as BasePasswordInput,
+  PasswordInputControl,
+  PasswordInputToggle,
+} from "@ui-sdk/react/password-input";
+import { cn } from "cn";
+
+type PasswordInputProps = ComponentProps<typeof BasePasswordInput> & {
+  inputRef?: ComponentProps<typeof PasswordInputControl>["ref"];
+  onBlur?: ComponentProps<typeof PasswordInputControl>["onBlur"];
+  placeholder?: string;
+};
+
+export function PasswordInput({
+  className,
+  inputRef,
+  onBlur,
+  placeholder,
+  ...props
+}: PasswordInputProps) {
+  return (
+    <BasePasswordInput className={cn("w-full", className)} {...props}>
+      <PasswordInputControl onBlur={onBlur} placeholder={placeholder} ref={inputRef} />
+      <PasswordInputToggle aria-label="Tampilkan password" />
+    </BasePasswordInput>
+  );
+}
+```
+
+### FileInput
+
+```tsx
+// src/components/ui/FileInput.tsx
+export {
+  FileInput,
+  FileInputDropzone,
+  FileInputItem,
+  FileInputItemRemove,
+  FileInputList,
+  FileInputTrigger,
+  formatFileSize,
+} from "@ui-sdk/react/file-input";
+```
 
 ## Template implementasi komponen tambahan
 
@@ -732,5 +788,6 @@ export function Muted({ className, ...props }: ComponentProps<"p">) {
 - Menulis komponen interaktif (dialog, select, tabs, accordion, drawer, tooltip, combobox) dengan `<div>` dan `role=` manual padahal sudah ada di katalog `@ui-sdk/react`.
 - Menebak nama part atau props komponen `@ui-sdk/react` tanpa membaca `node_modules/@ui-sdk/react/docs/components/<entry>.md`.
 - Menjalankan `shadcn init` atau mencampur primitif Radix UI / Base UI dengan `@ui-sdk/react` di proyek yang sama.
+- Memasang library toast terpisah (`react-hot-toast`, `sonner`) saat `@ui-sdk/react/toast` sudah tersedia.
 - Menaruh prop `isLoading` di `Button` — komposisikan `<Spinner />` + `disabled`.
 - Memakai warna mentah Tailwind (`bg-blue-500`, `text-gray-500`) atau `dark:` manual di komponen `ui/` padahal token tema sudah tersedia.

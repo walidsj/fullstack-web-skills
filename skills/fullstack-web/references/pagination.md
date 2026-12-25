@@ -106,48 +106,59 @@ Di frontend, tabel memakai TanStack Table dengan pagination dari server (`manual
 
 ```tsx
 // src/components/DataTable.tsx
-import type { Table } from "@tanstack/react-table";
+import type { Table as TanStackTable } from "@tanstack/react-table";
 
 import { flexRender } from "@tanstack/react-table";
 
 import { Button } from "@/components/ui/Button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/Table";
 
-export function DataTable<TData>({ table }: { table: Table<TData> }) {
+export function DataTable<TData>({ table }: { table: TanStackTable<TData> }) {
   const rows = table.getRowModel().rows;
 
   return (
-    <div className="space-y-3">
-      <table className="w-full text-sm">
-        <thead className="border-b text-left text-muted-foreground">
+    <div className="flex flex-col gap-3">
+      <Table>
+        <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
+            <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <th className="px-3 py-2 font-medium" key={header.id}>
+                <TableHead key={header.id}>
                   {flexRender(header.column.columnDef.header, header.getContext())}
-                </th>
+                </TableHead>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </thead>
-        <tbody className="divide-y">
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <TableRow key={row.id}>
               {row.getVisibleCells().map((cell) => (
-                <td className="px-3 py-2" key={cell.id}>
+                <TableCell key={cell.id}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
           {rows.length === 0 && (
-            <tr>
-              <td className="px-3 py-6 text-center text-muted-foreground" colSpan={table.getAllColumns().length}>
+            <TableRow>
+              <TableCell
+                className="py-6 text-center text-muted-foreground"
+                colSpan={table.getAllColumns().length}
+              >
                 Tidak ada data
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           )}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       <div className="flex items-center gap-2">
         <Button disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()} size="sm" variant="outline">
           Sebelumnya
@@ -224,7 +235,7 @@ function NotesPage() {
   });
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Catatan</h1>
       <Input
         onValueChange={(q) => {

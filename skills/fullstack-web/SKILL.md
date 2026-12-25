@@ -62,12 +62,12 @@ import type { RouterClient } from "@orpc/server";
 import type { ReactNode } from "react";
 
 import { useState } from "react";
-import { toast } from "react-hot-toast";
 import { z } from "zod";
 
 import type { router } from "#server/router";
 
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { todoInputSchema } from "#server/modules/todo.schema";
 
 // salah

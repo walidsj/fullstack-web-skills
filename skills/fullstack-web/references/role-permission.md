@@ -274,10 +274,10 @@ export const Route = createFileRoute("/_authed/roles")({
 // src/routes/_authed/roles.index.tsx  ->  halaman /roles
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { toast } from "react-hot-toast";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { RoleForm } from "@/features/role/RoleForm";
 import { orpc } from "@/lib/orpc";
 
@@ -299,7 +299,7 @@ function RolesPage() {
   );
 
   return (
-    <section className="space-y-6">
+    <section className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">Role</h1>
       <ul className="divide-y">
         {roles.map((role) => (
@@ -355,7 +355,7 @@ function EditRolePage() {
   const { data: role } = useSuspenseQuery(orpc.role.find.queryOptions({ input: { id } }));
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <Link className="text-sm hover:underline" to="/roles">
         Kembali
       </Link>
@@ -376,7 +376,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import type { router } from "#server/router";
 
@@ -384,6 +383,8 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox, CheckboxGroup } from "@/components/ui/Checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { PERMISSIONS } from "#server/lib/permissions";
@@ -471,6 +472,7 @@ export function RoleForm({ role }: { role?: Role }) {
           )}
         />
         <Button disabled={isPending} type="submit">
+          {isPending && <Spinner />}
           {role ? "Simpan perubahan" : "Tambah role"}
         </Button>
       </FieldGroup>
@@ -483,9 +485,9 @@ export function RoleForm({ role }: { role?: Role }) {
 // src/routes/_authed/users.tsx  ->  halaman /users
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { toast } from "react-hot-toast";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 
 export const Route = createFileRoute("/_authed/users")({

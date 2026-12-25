@@ -160,7 +160,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import type { FormField } from "#server/modules/form.schema";
 
@@ -169,6 +168,8 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/Select";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { FIELD_TYPES, formInputSchema } from "#server/modules/form.schema";
@@ -274,6 +275,7 @@ export function FormBuilder() {
             Tambah field
           </Button>
           <Button disabled={create.isPending} type="submit">
+            {create.isPending && <Spinner />}
             Simpan form
           </Button>
         </div>
@@ -288,13 +290,14 @@ export function FormBuilder() {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import type { FormField } from "#server/modules/form.schema";
 
 import { Button } from "@/components/ui/Button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { buildAnswerSchema } from "#server/modules/form.schema";
@@ -349,6 +352,7 @@ export function DynamicForm({ formId, fields }: DynamicFormProps) {
           />
         ))}
         <Button disabled={submit.isPending} type="submit">
+          {submit.isPending && <Spinner />}
           Kirim
         </Button>
       </FieldGroup>
@@ -387,7 +391,7 @@ function FillFormPage() {
   const { data: form } = useSuspenseQuery(orpc.form.find.queryOptions({ input: params }));
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
       <DynamicForm fields={form.fields} formId={form.id} key={form.id} />
     </section>

@@ -99,15 +99,15 @@ export function downloadFile(file: File) {
 
 ```tsx
 // src/features/attachment/AttachmentPanel.tsx
-import type { ChangeEvent } from "react";
-
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { toast } from "react-hot-toast";
 
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/Empty";
+import { FileInput, FileInputDropzone, FileInputTrigger } from "@/components/ui/FileInput";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { downloadFile } from "@/utils/download-file";
-import { ALLOWED_TYPES } from "#server/modules/attachment.schema";
+import { ALLOWED_TYPES, MAX_FILE_SIZE } from "#server/modules/attachment.schema";
 
 export function AttachmentPanel() {
   const queryClient = useQueryClient();
@@ -130,33 +130,45 @@ export function AttachmentPanel() {
     }),
   );
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    upload.mutate({ file });
-    event.target.value = "";
-  };
-
   return (
-    <section className="space-y-3">
-      <input
-        accept={ALLOWED_TYPES.join(",")}
-        className="block text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-primary-foreground"
+    <section className="flex flex-col gap-3">
+      <FileInput
+        accept={ALLOWED_TYPES}
         disabled={upload.isPending}
-        onChange={handleFileChange}
-        type="file"
-      />
-      <ul className="divide-y">
-        {attachments.map((attachment) => (
-          <li className="flex items-center justify-between py-2" key={attachment.id}>
-            <span className="text-sm">{attachment.name}</span>
-            <Button onClick={() => download.mutate({ id: attachment.id })} size="sm" variant="outline">
-              Unduh
-            </Button>
-          </li>
-        ))}
-      </ul>
+        maxSize={MAX_FILE_SIZE}
+        onReject={() => toast.error("File harus PNG, JPG atau PDF maksimal 5 MB")}
+        onValueChange={(files) => {
+          const file = files[0];
+          if (file) upload.mutate({ file });
+        }}
+        value={[]}
+      >
+        <FileInputDropzone>
+          <p className="text-sm text-muted-foreground">Seret file ke sini atau pilih dari perangkat</p>
+          <FileInputTrigger className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Pilih file
+          </FileInputTrigger>
+        </FileInputDropzone>
+      </FileInput>
+      {attachments.length === 0 ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>Belum ada lampiran</EmptyTitle>
+            <EmptyDescription>Unggah PNG, JPG, atau PDF hingga 5 MB.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <ul className="divide-y">
+          {attachments.map((attachment) => (
+            <li className="flex items-center justify-between py-2" key={attachment.id}>
+              <span className="text-sm">{attachment.name}</span>
+              <Button onClick={() => download.mutate({ id: attachment.id })} size="sm" variant="outline">
+                Unduh
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

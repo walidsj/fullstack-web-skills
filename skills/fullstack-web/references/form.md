@@ -43,11 +43,12 @@ Contoh form yang hanya menambah data. Untuk satu form yang dipakai tambah dan ub
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import { Button } from "@/components/ui/Button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { todoInputSchema } from "#server/modules/todo.schema";
@@ -92,6 +93,7 @@ export function TodoForm() {
           )}
         />
         <Button disabled={create.isPending} type="submit">
+          {create.isPending && <Spinner />}
           Simpan
         </Button>
       </FieldGroup>

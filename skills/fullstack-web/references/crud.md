@@ -64,13 +64,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 
 import type { router } from "#server/router";
 
 import { Button } from "@/components/ui/Button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
 import { todoInputSchema } from "#server/modules/todo.schema";
@@ -142,6 +143,7 @@ export function TodoForm({ todo }: { todo?: Todo }) {
           )}
         />
         <Button disabled={isPending} type="submit">
+          {isPending && <Spinner />}
           {todo ? "Simpan perubahan" : "Tambah"}
         </Button>
       </FieldGroup>
@@ -156,9 +158,9 @@ export function TodoForm({ todo }: { todo?: Todo }) {
 // src/routes/index.tsx  ->  halaman /
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { toast } from "react-hot-toast";
 
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { TodoForm } from "@/features/todo/TodoForm";
 import { orpc } from "@/lib/orpc";
 
@@ -183,7 +185,7 @@ function HomePage() {
   );
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Todo</h1>
       <TodoForm />
       <ul className="divide-y">
@@ -239,7 +241,7 @@ function EditTodoPage() {
   const { data: todo } = useSuspenseQuery(orpc.todo.find.queryOptions({ input: { id } }));
 
   return (
-    <section className="space-y-4">
+    <section className="flex flex-col gap-4">
       <Link className="text-sm hover:underline" to="/">
         Kembali
       </Link>

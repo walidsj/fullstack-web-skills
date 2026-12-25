@@ -156,13 +156,37 @@ export {
 export { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 ```
 
+Notifikasi memakai `@ui-sdk/react/toast`, jadi tidak perlu paket toast terpisah. `Toaster` dipasang sekali di `__root.tsx`, lalu komponen lain memanggil `toast.success(...)` atau `toast.error(...)` dari file ini.
+
+```tsx
+// src/components/ui/Toast.tsx
+import { Toast, ToastClose, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/react/toast";
+
+export { toast } from "@ui-sdk/react/toast";
+
+export function Toaster() {
+  return (
+    <ToastRegion>
+      {() => (
+        <Toast>
+          <div className="flex flex-col gap-0.5">
+            <ToastTitle />
+            <ToastDescription />
+          </div>
+          <ToastClose aria-label="Tutup" />
+        </Toast>
+      )}
+    </ToastRegion>
+  );
+}
+```
+
 Trigger diberi gaya tombol varian lewat `buttonVariants` yang diekspor dari `Button.tsx`, jadi tidak perlu komponen trigger baru. Di dialog konfirmasi, tombol batal ditaruh pertama karena dialog memfokuskan tombol tutup pertama saat dibuka.
 
 ```tsx
 // src/features/todo/TodoActions.tsx
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "react-hot-toast";
 
 import { buttonVariants } from "@/components/ui/Button";
 import {
@@ -175,6 +199,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/Dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/Menu";
+import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 
 export function TodoActions({ id }: { id: number }) {
