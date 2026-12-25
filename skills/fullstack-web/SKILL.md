@@ -24,6 +24,7 @@ Satu repo, satu `package.json`, satu server Vite: React di `src/`, API Nitro + o
 | `App.tsx`, client oRPC, halaman, loader, state React | [routing.md](references/routing.md) |
 | Form dan error validasi per field | [form.md](references/form.md) |
 | Komponen di `src/components/ui/`, dialog, menu, select, popover | [ui.md](references/ui.md) |
+| Menambah komponen UI baru, katalog `@ui-sdk/react` dan komponen tambahan ala shadcn | [components.md](references/components.md) |
 | `globals.css`, warna tema, dark mode | [theme.md](references/theme.md) |
 | Fitur CRUD dari server sampai halaman | [crud.md](references/crud.md) |
 | Daftar, login, logout, halaman yang butuh login | [auth.md](references/auth.md) |

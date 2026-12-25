@@ -2,7 +2,7 @@
 
 Untuk perilaku seperti navigasi keyboard, fokus, pilihan, popup dan drag and drop, dasarnya komponen dari `@ui-sdk/react` (Input, Field, Button, Menu, Select, Tabs, Combobox, Date Picker, dan lainnya). Komponen butuh React 19 dan masih beta, jadi API-nya bisa berubah. Setiap komponen diimpor dari path-nya sendiri, misalnya `@ui-sdk/react/menu`.
 
-Tampilan dasarnya memakai `@ui-sdk/core/web.css` yang diimpor di `src/styles/globals.css` dengan `layer(components)` dan dihubungkan ke token `--ui-*` ([theme.md](theme.md)). Karena border, padding, focus ring, backdrop, animasi popup, dan ikon bawaan (seperti panah select dan centang checkbox) sudah ditangani `web.css`, kita tidak perlu menulis ulang banyak class Tailwind.
+Tampilan dasarnya memakai `@ui-sdk/core/web.css` yang diimpor di `src/styles/globals.css` dengan `layer(components)` dan dihubungkan ke token `--ui-*` ([theme.md](theme.md)). Karena border, padding, focus ring, backdrop, animasi popup, dan ikon bawaan (seperti panah select dan centang checkbox) sudah ditangani `web.css`, kita tidak perlu menulis ulang banyak class Tailwind. Untuk daftar lengkap komponen bawaan `@ui-sdk/react` dan template komponen tambahan ala shadcn (`Card`, `Alert`, `Table`, `Empty`, `Skeleton`, `Spinner`, dll.), lihat [components.md](components.md).
 
 Folder `src/components/ui/` tetap jadi satu pintu impor untuk seluruh aplikasi, satu file per komponen. Kalau suatu hari ingin mengubah gaya secara global atau ganti library, cukup ubah folder ini. Di dalamnya:
 
