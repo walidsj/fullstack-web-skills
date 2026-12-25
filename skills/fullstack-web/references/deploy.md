@@ -39,6 +39,5 @@ Rahasia seperti `DATABASE_URL` disimpan di file `.env` di folder app pada server
 
 **Hindari:**
 
-- Menjalankan `bun run dev` di server production. Yang dijalankan selalu hasil build di `.output/`.
 - Mode cluster (`instances`, `exec_mode`) sebelum memang perlu. Satu proses sudah cukup, dan cluster dengan Bun butuh PM2 yang juga jalan di Bun.
 - Menulis `DATABASE_URL` atau rahasia lain di `ecosystem.config.cjs`, karena file itu ikut di-commit.

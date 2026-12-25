@@ -83,7 +83,7 @@ Data dibaca dengan `orpc.x.queryOptions()` dan diubah dengan `orpc.x.mutationOpt
 
 Pakai TanStack Router dengan file-based routing. Kalau halaman butuh SSR, pakai TanStack Start, yang dibangun di atas TanStack Router, jadi pola route di bawah tetap sama. Setup Start tidak dibahas di skill ini.
 
-Halaman ditulis langsung di file route-nya di `src/routes/`. Loader mengisi cache dengan `ensureQueryData`, lalu halaman membaca data yang sama dengan `useSuspenseQuery`, jadi `data` selalu ada dan tidak perlu cek `isPending` atau `error`. Loading dan error ditangani router lewat `DefaultPending` dan `DefaultError`.
+Halaman ditulis langsung di file route-nya di `src/routes/`. Loader mengisi cache dengan `queryClient.query({ ...options, staleTime: "static" })` (pengganti `ensureQueryData` yang sudah deprecated: langsung memakai cache kalau sudah ada, dan hanya fetch kalau cache masih kosong), lalu halaman membaca data yang sama dengan `useSuspenseQuery`, jadi `data` selalu ada dan tidak perlu cek `isPending` atau `error`. Loading dan error ditangani router lewat `DefaultPending` dan `DefaultError`.
 
 ```ts
 // src/lib/router.ts
@@ -168,7 +168,13 @@ export function DefaultError({ error }: ErrorComponentProps) {
   return (
     <div className="space-y-2 p-4">
       <p className="text-sm text-danger">{message}</p>
-      <Button onClick={() => router.invalidate()} size="sm" variant="outline">
+      <Button
+        onClick={() => {
+          void router.invalidate();
+        }}
+        size="sm"
+        variant="outline"
+      >
         Coba lagi
       </Button>
     </div>
@@ -189,6 +195,7 @@ Cara kerjanya:
 
 - Halaman yang ditulis di `src/components/` lalu diimpor ke route. `components/` dan features/ hanya untuk potongan seperti form, sidebar dan layout.
 - `useQuery` dengan cek `isPending` dan `error` manual di halaman. Pakai `useSuspenseQuery`.
+- `queryClient.ensureQueryData(...)` atau `fetchQuery(...)` yang sudah deprecated di TanStack Query. Pakai `queryClient.query({ ...options, staleTime: "static" })`.
 - Mencampur route manual (code-based) dengan file-based di satu proyek.
 - Layout route bersarang untuk satu halaman saja.
 - Mengedit `routeTree.gen.ts` dengan tangan.

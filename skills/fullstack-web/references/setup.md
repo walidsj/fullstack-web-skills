@@ -17,7 +17,7 @@ my-app/
 ├── src/                      -> @/...
 │   ├── main.tsx
 │   ├── App.tsx
-│   ├── env.ts
+│   ├── env.ts                (opsional, saat frontend butuh env VITE_*)
 │   ├── routeTree.gen.ts      (dibuat plugin router, jangan diedit)
 │   ├── components/
 │   │   ├── DataTable.tsx     (tabel + pagination, TanStack Table)
@@ -113,14 +113,14 @@ Isi tiap folder:
 
 - **`src/components/`:** potongan umum yang dipakai lintas fitur, seperti layout, tema (ThemeProvider, ModeToggle) dan fallback (`DefaultPending`, `DefaultError`). Halaman tidak ditulis di sini.
 - **`src/features/<fitur>/`:** potongan yang hanya dipakai satu fitur, misalnya `features/todo/TodoForm.tsx` dan `features/auth/LoginForm.tsx`. Satu folder per fitur, file komponen langsung di dalamnya, tanpa `index.ts`. Kalau sebuah potongan mulai dipakai di beberapa fitur, pindahkan ke `src/components/`.
-- **`src/components/ui/`:** komponen dasar buatan sendiri di atas `@ui-sdk/react` yang sudah diberi gaya Tailwind: Button, Checkbox, Input, Field, Badge, Select, Menu, Dialog (termasuk AlertDialog), Popover dan Tooltip. Komponen lain mengimpor dari sini, bukan langsung dari `@ui-sdk`.
+- **`src/components/ui/`:** satu pintu impor untuk komponen dasar di atas `@ui-sdk/react` dengan tampilan bawaan `@ui-sdk/core/web.css`: Button, Checkbox, Input, Field, Badge, Select, Menu, Dialog (termasuk AlertDialog), Popover dan Tooltip. Varian dan penyesuaian gaya secukupnya ditaruh di sini; komponen lain mengimpor dari folder ini, bukan langsung dari `@ui-sdk`.
 - **`src/utils/`:** fungsi bantu kecil yang dipakai di beberapa tempat, misalnya `setServerErrors`.
 - **`src/lib/`:** khusus setup library: client oRPC, `queryClient` dan router.
 - **`src/routes/`:** halaman, satu file per route.
 - **`server/modules/`:** procedure oRPC per fitur, digabung di `server/router.ts`.
 - **`server/lib/`:** setup oRPC: context, `base` dengan error, dan middleware.
 
-**Paket yang dipasang.** Semua paket yang dipakai di skill ini, dipasang sekaligus. Versi tidak ditulis supaya Bun memasang yang terbaru, dengan tiga pengecualian. Paket oRPC memakai tag `@beta`, karena semua contoh di skill ini mengikuti oRPC v2 (docs resmi sekarang v2, dan tanpa tag Bun akan memasang v1). Paket Prisma dikunci ke 8.0 supaya semuanya tetap satu versi. TanStack Table dikunci ke v8, karena v9 mengganti API-nya (`useReactTable` dan `getCoreRowModel` tidak ada lagi) dan [pagination.md](pagination.md) memakai v8.
+**Paket yang dipasang.** Semua paket yang dipakai di skill ini, dipasang sekaligus. Versi tidak ditulis supaya Bun memasang yang terbaru, dengan tiga pengecualian. Paket oRPC memakai tag `@beta`, karena semua contoh di skill ini mengikuti oRPC v2 (docs resmi sekarang v2, dan tanpa tag Bun akan memasang v1). Paket Prisma dikunci ke 8.0 supaya semuanya tetap satu versi, dan `temporal-polyfill` ikut dipasang untuk tipe `temporal.*` milik Prisma 8 (jika runtime belum punya `Temporal` bawaan, impor `"temporal-polyfill/full/global"` di baris pertama `server/prisma/db.ts`). TanStack Table dikunci ke v8, karena v9 mengganti API-nya (`useReactTable` dan `getCoreRowModel` tidak ada lagi) dan [pagination.md](pagination.md) memakai v8.
 
 ```bash
 # dependencies
@@ -241,14 +241,13 @@ uploads/
 Config dibaca lewat `@t3-oss/env-core` dengan zod, dipisah jadi satu file untuk client dan satu untuk server. Kode lain mengimpor `clientEnv` atau `serverEnv`, bukan membaca `import.meta.env` atau `process.env` langsung.
 
 ```ts
-// src/env.ts  ->  import { clientEnv } from "@/env"
+// src/env.ts  ->  import { clientEnv } from "@/env" (buat saat frontend butuh env VITE_*)
 import { createEnv } from "@t3-oss/env-core";
-import { z } from "zod";
 
 export const clientEnv = createEnv({
   clientPrefix: "VITE_",
   client: {
-    VITE_APP_NAME: z.string().min(1),
+    // tambahkan variabel VITE_* dengan schema zod di sini saat dibutuhkan
   },
   runtimeEnv: import.meta.env,
   emptyStringAsUndefined: true,
@@ -327,9 +326,9 @@ Cara kerjanya:
 - **React dan TypeScript:** tanpa config pun, `bun lint` sudah menyalakan aturan recommended ESLint, typescript-eslint, dan aturan React seperti `rules-of-hooks`, `exhaustive-deps` dan `jsx-key` kalau `react` ada di `package.json`. `bun lint` tidak punya preset atau `extends`, jadi tidak ada yang perlu dipasang.
 - **`typeAware = true`** menambah aturan yang butuh info tipe, misalnya `@typescript-eslint/no-floating-promises` untuk promise yang lupa di-`await`. Promise yang memang tidak ditunggu, seperti `invalidateQueries` dan `navigate` di `onSuccess`, ditandai dengan `void`.
 - **Warning `react-perf`** (fungsi atau objek baru sebagai prop) dibiarkan. Jangan menambah `useCallback` atau `useMemo` hanya untuk menghilangkannya.
-- **Perfectionist** dimuat sebagai plugin ESLint lewat `plugins`, lalu aturannya dinyalakan satu per satu di `[lint.rules]`. Tiga aturan di atas mengurutkan import, isi `{ }` di named import, dan props JSX. Urutan kelompoknya: `import type` dari package, import package, `import type` dari alias, lalu import `@/` dan `#server/`, dengan satu baris kosong di antara kelompok. Docs Bun belum menunjukkan cara memberi opsi ke aturan plugin, jadi aturannya memakai setelan default perfectionist.
+- **Perfectionist** dimuat sebagai plugin ESLint lewat `plugins`, lalu aturannya dinyalakan satu per satu di `[lint.rules]`. Tiga aturan di atas mengurutkan import, isi `{ }` di named import, dan props JSX memakai setelan default perfectionist (urutan kelompoknya ada di `SKILL.md`), karena docs Bun belum menunjukkan cara memberi opsi ke aturan plugin.
 - **TanStack Router dan Query** dimuat dengan nama package-nya, dan awalan aturannya `@tanstack/router/` dan `@tanstack/query/`. Karena preset tidak bisa dipakai, isi preset `react-recommended-type-checked` (Router) dan `recommended` (Query) ditulis satu per satu. Aturan ini juga menjaga urutan properti, misalnya `loader` sebelum `component` di route dan `onMutate` sebelum `onError` di mutation.
-- **Sebelum commit:** jalankan `bun fmt` lalu `bun lint --fix`. Di CI pakai `bun fmt --check`, yang gagal kalau ada file yang belum rapi, dan `bun lint`.
+- **Sebelum commit:** jalankan `bun lint --fix` lalu `bun fmt`. Di CI pakai `bun lint` dan `bun fmt --check` (gagal kalau ada file yang belum rapi).
 
 **Hindari:**
 

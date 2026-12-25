@@ -56,7 +56,7 @@ function isPermission(value: string): value is Permission {
 
 Fitur baru cukup menambah kunci di `PERMISSIONS`, lalu admin mencentangnya di form role. Database hanya menyimpan role mana punya kunci yang mana.
 
-`authed` ([backend.md](backend.md)) sekarang ikut memuat role beserta permission-nya, sekali per request, lalu menaruh daftarnya di context. `can` dibuat di bawahnya dan cukup mengecek context. Error `FORBIDDEN` ditambahkan ke `base`.
+`authed` ([backend.md](backend.md)) sekarang ikut memuat role beserta permission-nya, sekali per request, lalu menaruh daftarnya di context. `can` dibuat di bawahnya dan cukup mengecek context menggunakan `errors.FORBIDDEN()` yang sudah tersedia di `base`.
 
 ```ts
 // server/lib/orpc.ts (perubahan di authed, lalu can di bawahnya)
@@ -282,7 +282,8 @@ import { RoleForm } from "@/features/role/RoleForm";
 import { orpc } from "@/lib/orpc";
 
 export const Route = createFileRoute("/_authed/roles/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(orpc.role.list.queryOptions()),
+  loader: ({ context }) =>
+    context.queryClient.query({ ...orpc.role.list.queryOptions(), staleTime: "static" }),
   component: RolesPage,
 });
 
@@ -338,10 +339,13 @@ import { orpc } from "@/lib/orpc";
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
 
 export const Route = createFileRoute("/_authed/roles/$id")({
-  params: { parse: (params) => paramsSchema.parse(params) },
+  params: {
+    parse: (params) => paramsSchema.parse(params),
+    stringify: ({ id }) => ({ id: String(id) }),
+  },
   loader: ({ context, params }) => {
     const options = orpc.role.find.queryOptions({ input: { id: params.id } });
-    return context.queryClient.ensureQueryData(options);
+    return context.queryClient.query({ ...options, staleTime: "static" });
   },
   component: EditRolePage,
 });
@@ -490,8 +494,8 @@ export const Route = createFileRoute("/_authed/users")({
   },
   loader: ({ context }) =>
     Promise.all([
-      context.queryClient.ensureQueryData(orpc.user.list.queryOptions()),
-      context.queryClient.ensureQueryData(orpc.user.roleOptions.queryOptions()),
+      context.queryClient.query({ ...orpc.user.list.queryOptions(), staleTime: "static" }),
+      context.queryClient.query({ ...orpc.user.roleOptions.queryOptions(), staleTime: "static" }),
     ]),
   component: UsersPage,
 });
@@ -514,8 +518,11 @@ function UsersPage() {
         <li className="flex items-center justify-between py-2" key={user.id}>
           <span>{user.email}</span>
           <Select
-            onValueChange={(value) => setRole.mutate({ id: user.id, roleId: Number(value) })}
-            value={user.role ? String(user.role.id) : ""}
+            onValueChange={(value) => {
+              if (!value) return;
+              setRole.mutate({ id: user.id, roleId: Number(value) });
+            }}
+            value={user.role ? String(user.role.id) : null}
           >
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Tanpa role" />

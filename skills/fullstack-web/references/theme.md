@@ -4,7 +4,11 @@ Tailwind v4 cukup satu plugin Vite dan satu file CSS global, tanpa `tailwind.con
 
 ```css
 /* src/styles/globals.css */
+/* Urutan wajib: layer ui-sdk paling atas, Tailwind, lalu web.css di layer(components)
+   supaya reset Tailwind tidak menghapus web.css dan class utility Tailwind tetap menang */
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 
 /* dark: aktif kalau <html> punya class "dark", bukan mengikuti setelan OS langsung */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -31,10 +35,30 @@ Tailwind v4 cukup satu plugin Vite dan satu file CSS global, tanpa `tailwind.con
   --info-foreground: #000000;
   --danger: #dc3545;
   --danger-foreground: #ffffff;
+
+  /* Hubungkan token @ui-sdk/core/web.css ke warna tema di atas */
+  --ui-radius: var(--radius);
+  --ui-font-sans: "Inter", sans-serif;
+  --ui-background: var(--background);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--border);
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: var(--primary-foreground);
+  --ui-destructive: var(--danger);
+  --ui-ring: var(--primary);
+  --ui-ring-border: var(--primary);
 }
 
-/* Mode gelap cukup mengganti warna halaman; lima warna aksi tetap sama */
+.light {
+  color-scheme: light;
+}
+
+/* Mode gelap cukup mengganti warna halaman dan color-scheme; lima warna aksi tetap sama */
 .dark {
+  color-scheme: dark;
   --background: #212529;
   --foreground: #dee2e6;
   --muted: #343a40;
@@ -73,7 +97,7 @@ Tailwind v4 cukup satu plugin Vite dan satu file CSS global, tanpa `tailwind.con
 }
 ```
 
-**Theming.** Polanya mengikuti Bootstrap: ada lima warna aksi (`primary`, `secondary`, `success`, `info`, `danger`), masing-masing dengan pasangan `-foreground` untuk teks di atasnya, ditambah warna halaman (`background`, `foreground`, `muted`, `muted-foreground`, `border`). Nilainya ditulis di `:root`; `.dark` hanya mengganti warna halaman. `@theme inline` menjadikan semuanya class seperti `bg-primary`, `text-danger` atau `hover:bg-muted`. Komponen hanya memakai nama-nama ini, jadi tidak perlu `dark:` di tiap class, dan warna aplikasi cukup diganti di satu file. Varian `Button` dan `Badge` memakai lima nama yang sama. Kalau butuh warna lain (misalnya `warning`), tambahkan dengan cara yang sama: isi di `:root`, lalu daftarkan di `@theme inline`. Gaya global yang kecil masuk `@layer base`.
+**Theming.** Polanya mengikuti Bootstrap: ada lima warna aksi (`primary`, `secondary`, `success`, `info`, `danger`), masing-masing dengan pasangan `-foreground` untuk teks di atasnya, ditambah warna halaman (`background`, `foreground`, `muted`, `muted-foreground`, `border`). Nilainya ditulis di `:root`, lalu diteruskan ke token `--ui-*` milik `@ui-sdk/core/web.css` supaya seluruh komponen UI SDK otomatis ikut warna tema tanpa banyak class Tailwind tambahan. `.dark` cukup mengganti warna halaman dan `color-scheme: dark` (agar token `light-dark()` di `web.css` seperti `--ui-overlay` dan `--ui-shadow` ikut berubah). `@theme inline` menjadikan semuanya class seperti `bg-primary`, `text-danger` atau `hover:bg-muted`. Komponen hanya memakai nama-nama ini, jadi tidak perlu `dark:` di tiap class, dan warna aplikasi cukup diganti di satu file. Varian `Button` dan `Badge` memakai lima nama yang sama. Kalau butuh warna lain (misalnya `warning`), tambahkan dengan cara yang sama: isi di `:root`, lalu daftarkan di `@theme inline`. Gaya global yang kecil masuk `@layer base`.
 
 **Dark mode.** Polanya mengikuti shadcn untuk Vite: `ThemeProvider` menyimpan pilihan tema (`light`, `dark` atau `system`) di `localStorage`, lalu memasang class `light` atau `dark` di `<html>`. Baris `@custom-variant` di `globals.css` membuat varian `dark:` Tailwind mengikuti class itu. Provider dipasang di `App.tsx`, dan tombolnya ada di `ModeToggle.tsx`. Keduanya di `src/components/` karena dipakai di seluruh aplikasi.
 

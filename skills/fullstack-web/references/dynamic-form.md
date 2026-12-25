@@ -371,8 +371,14 @@ import { orpc } from "@/lib/orpc";
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
 
 export const Route = createFileRoute("/forms/$id")({
-  params: { parse: (params) => paramsSchema.parse(params) },
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(orpc.form.find.queryOptions({ input: params })),
+  params: {
+    parse: (params) => paramsSchema.parse(params),
+    stringify: ({ id }) => ({ id: String(id) }),
+  },
+  loader: ({ context, params }) => {
+    const options = orpc.form.find.queryOptions({ input: params });
+    return context.queryClient.query({ ...options, staleTime: "static" });
+  },
   component: FillFormPage,
 });
 
@@ -383,7 +389,7 @@ function FillFormPage() {
   return (
     <section className="space-y-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
-      <DynamicForm fields={form.fields} formId={form.id} />
+      <DynamicForm fields={form.fields} formId={form.id} key={form.id} />
     </section>
   );
 }

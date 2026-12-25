@@ -163,7 +163,8 @@ import { TodoForm } from "@/features/todo/TodoForm";
 import { orpc } from "@/lib/orpc";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(orpc.todo.list.queryOptions()),
+  loader: ({ context }) =>
+    context.queryClient.query({ ...orpc.todo.list.queryOptions(), staleTime: "static" }),
   component: HomePage,
 });
 
@@ -222,10 +223,13 @@ import { orpc } from "@/lib/orpc";
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
 
 export const Route = createFileRoute("/todos/$id")({
-  params: { parse: (params) => paramsSchema.parse(params) },
+  params: {
+    parse: (params) => paramsSchema.parse(params),
+    stringify: ({ id }) => ({ id: String(id) }),
+  },
   loader: ({ context, params }) => {
     const options = orpc.todo.find.queryOptions({ input: { id: params.id } });
-    return context.queryClient.ensureQueryData(options);
+    return context.queryClient.query({ ...options, staleTime: "static" });
   },
   component: EditTodoPage,
 });
@@ -240,7 +244,7 @@ function EditTodoPage() {
         Kembali
       </Link>
       <h1 className="text-xl font-semibold">Ubah todo</h1>
-      <TodoForm todo={todo} />
+      <TodoForm key={todo.id} todo={todo} />
     </section>
   );
 }

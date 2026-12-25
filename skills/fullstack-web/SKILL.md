@@ -1,6 +1,6 @@
 ---
 name: fullstack-web
-description: Pola kode untuk web app fullstack TypeScript dengan Bun, Vite, Nitro, oRPC v2, Prisma 8 + PostgreSQL, TanStack Router/Query/Table, react-hook-form, zod, @ui-sdk/react dan Tailwind v4. Pakai saat membuat proyek baru dengan stack ini, atau saat menulis, mengubah atau me-review kode di proyek yang memakainya - procedure oRPC, model database, halaman, form, komponen UI, dark mode, CRUD, login, tabel dengan pagination, upload file, role dan permission, form dinamis, test, deploy PM2.
+description: Pola kode untuk web app fullstack TypeScript dengan Bun, Vite, Nitro, oRPC v2, Prisma 8 + PostgreSQL, TanStack Router/Query/Table, react-hook-form, zod, @ui-sdk/react dan Tailwind v4. Pakai saat membuat proyek baru dengan stack ini, atau saat menulis, mengubah atau me-review kode di proyek yang memakainya.
 ---
 
 # Fullstack web
@@ -11,7 +11,7 @@ Satu repo, satu `package.json`, satu server Vite: React di `src/`, API Nitro + o
 
 1. **Lihat proyeknya dulu.** Baca `package.json` dan fitur yang paling mirip. Kalau proyek sudah punya pola yang konsisten dan berbeda dari skill ini, ikuti pola proyek dan sebutkan bedanya ke user.
 2. **Baca reference yang cocok** dari tabel di bawah sebelum menulis kode. Library di stack ini baru ganti API (oRPC v2, Prisma 8, UI SDK beta), jadi contoh di reference lebih bisa dipercaya daripada ingatan. Selesai kalau setiap bagian yang akan disentuh punya reference yang sudah dibaca.
-3. **Tulis dari data ke tampilan:** contract + migration → `<fitur>.schema.ts` → procedure → pasang di `server/router.ts` → form dan komponen → route. Lewati langkah yang tidak dibutuhkan.
+3. **Tulis dari data ke tampilan:** contract + `db:emit` + migration → `<fitur>.schema.ts` → procedure → pasang di `server/router.ts` → form dan komponen → route. Lewati langkah yang tidak dibutuhkan.
 4. **Periksa.** Jalankan `bun run build` (juga memperbarui `routeTree.gen.ts`), `bunx tsc --noEmit`, `bun lint --fix`, `bun fmt`, dan `bun test` kalau ada test yang terkait. Lalu cocokkan perubahan dengan daftar **Hindari** di setiap reference yang dibaca. Selesai kalau semua perintah lolos dan tidak ada poin Hindari yang dilanggar; yang tidak bisa dijalankan disebutkan ke user.
 
 ## Reference
@@ -44,10 +44,10 @@ Kalau skill khusus library terpasang (`orpc`, `nitro`, `ui-sdk`, `tanstack-*`), 
 3. **Abstraksi seperlunya.** Abstraksi boleh kalau membuat maksud kode lebih jelas atau menghapus kode yang berulang. Hindari layer service, repository, factory atau dependency injection yang cuma membungkus satu pemakaian.
 4. **Tipe secukupnya.** Biarkan TypeScript menebak tipe. Tulis tipe hanya di batas: input dari luar, props, dan nilai balik fungsi yang diekspor.
 5. **Tidak ada kode untuk nanti.** Tidak ada opsi, config, flag, atau abstraksi yang belum dipakai sekarang.
-6. **Error naik ke batas.** Jangan bungkus setiap baris dengan `try/catch`. Tangkap error di satu tempat per batas (lihat Error handling).
+6. **Error naik ke batas.** Tangkap error di satu tempat per batas, bukan `try/catch` di setiap fungsi (lihat Error handling).
 7. **Jelas lebih penting dari singkat.** Pakai nama yang menjelaskan konteks dan alur yang mudah diikuti. Hindari trik, one-liner yang dipadatkan, dan penyederhanaan yang terlalu agresif sampai maksudnya hilang.
 8. **Simpan ke `const` dulu.** Nilai yang dipakai diberi nama dulu, baru dipakai, misalnya `const root = document.getElementById("root")!` lalu `createRoot(root)`, bukan panggilan yang bersarang.
-9. **Guard di awal.** Gabungkan semua syarat dalam satu `if` yang keluar lebih awal, lalu jalankan hal utamanya di akhir (lihat Error handling).
+9. **Guard di awal.** Cek syarat dengan keluar lebih awal sebelum logika utama (lihat Error handling).
 
 Tanda kode sudah over-engineered: file baru untuk fungsi kecil yang cuma dipakai di satu tempat, folder `services/` atau `types/` di proyek kecil, interface untuk class yang implementasinya cuma satu, dan nama seperti `Manager`, `Factory` atau `Service` untuk hal sederhana.
 

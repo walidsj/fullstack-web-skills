@@ -196,7 +196,10 @@ const columns = [
 export const Route = createFileRoute("/_authed/notes")({
   validateSearch: noteListSchema,
   loaderDeps: ({ search }) => search,
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(orpc.note.list.queryOptions({ input: deps })),
+  loader: ({ context, deps }) => {
+    const options = orpc.note.list.queryOptions({ input: deps });
+    return context.queryClient.query({ ...options, staleTime: "static" });
+  },
   component: NotesPage,
 });
 
@@ -224,7 +227,9 @@ function NotesPage() {
     <section className="space-y-4">
       <h1 className="text-xl font-semibold">Catatan</h1>
       <Input
-        onValueChange={(q) => navigate({ search: { q, page: 1 }, replace: true })}
+        onValueChange={(q) => {
+          void navigate({ search: { q, page: 1 }, replace: true });
+        }}
         placeholder="Cari judul..."
         value={search.q}
       />

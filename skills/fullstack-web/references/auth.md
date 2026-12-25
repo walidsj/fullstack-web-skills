@@ -220,7 +220,9 @@ import { orpc } from "@/lib/orpc";
 export const Route = createFileRoute("/login")({
   beforeLoad: async ({ context }) => {
     const meOptions = orpc.auth.me.queryOptions();
-    const user = await context.queryClient.ensureQueryData(meOptions).catch(() => null);
+    const user = await context.queryClient
+      .query({ ...meOptions, staleTime: "static" })
+      .catch(() => null);
     if (user) throw redirect({ to: "/" });
   },
   component: LoginPage,
@@ -236,7 +238,7 @@ function LoginPage() {
 }
 ```
 
-Halaman yang butuh login ditaruh di dalam layout `src/routes/_authed/`. Awalan `_` membuat layout ini tidak menambah segmen URL, jadi `src/routes/_authed/todos.$id.tsx` tetap dibuka di `/todos/1`. File `index.tsx` dan `todos.$id.tsx` dari [routing.md](routing.md) dan [crud.md](crud.md) dipindah ke folder ini setelah login dipasang. Isinya sama, hanya id di `createFileRoute` berubah jadi `"/_authed/"` dan `"/_authed/todos/$id"`.
+Halaman yang butuh login ditaruh di dalam layout `src/routes/_authed/`. Awalan `_` membuat layout ini tidak menambah segmen URL, jadi `src/routes/_authed/todos.$id.tsx` tetap dibuka di `/todos/1`. File `index.tsx` dan `todos.$id.tsx` dari [crud.md](crud.md) dipindah ke folder ini setelah login dipasang. Isinya sama, hanya id di `createFileRoute` berubah jadi `"/_authed/"` dan `"/_authed/todos/$id"`.
 
 ```tsx
 // src/routes/_authed.tsx
@@ -247,7 +249,9 @@ import { orpc } from "@/lib/orpc";
 export const Route = createFileRoute("/_authed")({
   beforeLoad: async ({ context }) => {
     const meOptions = orpc.auth.me.queryOptions();
-    const user = await context.queryClient.ensureQueryData(meOptions).catch(() => null);
+    const user = await context.queryClient
+      .query({ ...meOptions, staleTime: "static" })
+      .catch(() => null);
     if (!user) throw redirect({ to: "/login" });
 
     return { user };
@@ -290,7 +294,7 @@ Frontend dan `/rpc` harus satu domain (dilayani Nitro yang sama) supaya cookie t
 
 **Hindari:**
 
-- Menyimpan password asli, atau hash buatan sendiri dengan `crypto.createHash`. Pakai `Bun.password`.
+- Hash password buatan sendiri (misalnya `crypto.createHash`) atau paket `bcrypt`. Pakai `Bun.password`.
 - Pesan login yang membedakan “email tidak terdaftar” dan “password salah”. Cukup satu pesan.
 - Mengembalikan `passwordHash` ke client. Pilih field yang dikirim, seperti di `register`, `login` dan `me`.
 - Rahasia JWT ditulis di kode atau di `ecosystem.config.cjs`. Simpan di `.env` dan baca lewat `serverEnv`.

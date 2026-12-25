@@ -1,6 +1,6 @@
 # Backend dengan oRPC
 
-Hampir semua API lewat oRPC, termasuk upload dan download file, karena tipenya mengalir otomatis dari server ke client. Setupnya ada di `server/lib/orpc.ts`: context, `base` dengan error yang typesafe, dan middleware `authed` yang membaca token dari header.
+Hampir semua API lewat oRPC, termasuk upload dan download file, karena tipenya mengalir otomatis dari server ke client. Setupnya ada di `server/lib/orpc.ts`: context, `base` dengan error yang typesafe, dan middleware `authed` yang membaca token dari cookie `httpOnly`.
 
 ```typescript
 // server/lib/orpc.ts

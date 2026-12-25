@@ -76,5 +76,4 @@ Contoh `DATABASE_URL` untuk server lokal: `postgresql://user:password@localhost:
 - Layer repository atau service di atas Prisma. Query langsung di handler procedure.
 - Mengedit `contract.json` atau `contract.d.ts` dengan tangan. Jalankan `db:emit`.
 - SQL mentah (`db.raw.sql`) kalau `db.orm` sudah bisa.
-- Mengubah tabel langsung di database tanpa lewat migration.
 - Pola Prisma 7 seperti `new PrismaClient()`, `prisma generate` atau `findMany`. Semuanya sudah tidak ada di Prisma 8.
