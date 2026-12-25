@@ -7,7 +7,7 @@ Token tidak disimpan di frontend. Server menaruhnya di cookie `httpOnly`, jadi J
 Rahasia JWT masuk `.env` sebagai `JWT_SECRET` (minimal 32 karakter) dan dibaca lewat `serverEnv`, bersama `NODE_ENV` untuk menentukan cookie `secure`. Isi rahasia bisa dibuat dengan `openssl rand -base64 32`.
 
 ```ts
-// server/lib/jwt.ts
+// server/utils/jwt.ts
 import { jwtVerify, SignJWT } from "jose";
 
 import { serverEnv } from "#server/env";
@@ -39,11 +39,11 @@ export async function verifyToken(token: string) {
 Nama cookie dan opsinya ditulis sekali di satu file. Cookie dibaca dan ditulis dengan helper bawaan oRPC (`@orpc/server/helpers`) lewat `context.reqHeaders` dan `context.resHeaders`, yang sudah tersedia dari plugin request/response headers di handler.
 
 ```ts
-// server/lib/auth-cookie.ts
+// server/utils/auth-cookie.ts
 import { setCookie } from "@orpc/server/helpers";
 
 import { serverEnv } from "#server/env";
-import { TOKEN_MAX_AGE } from "#server/lib/jwt";
+import { TOKEN_MAX_AGE } from "#server/utils/jwt";
 
 export const AUTH_COOKIE = "token";
 
@@ -77,11 +77,11 @@ export const registerSchema = loginSchema.extend({
 // server/modules/auth.ts
 import { deleteCookie } from "@orpc/server/helpers";
 
-import { AUTH_COOKIE, setAuthCookie } from "#server/lib/auth-cookie";
-import { signToken } from "#server/lib/jwt";
 import { authed, base } from "#server/lib/orpc";
 import { loginSchema, registerSchema } from "#server/modules/auth.schema";
 import { db } from "#server/prisma/db";
+import { AUTH_COOKIE, setAuthCookie } from "#server/utils/auth-cookie";
+import { signToken } from "#server/utils/jwt";
 
 export const authRouter = {
   register: base.input(registerSchema).handler(async ({ input, context, errors }) => {

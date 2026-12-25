@@ -31,7 +31,7 @@ model RolePermission {
 Setiap user punya satu role (`roleId`). Itu yang paling sederhana dan cukup untuk kebanyakan aplikasi. Kalau nanti satu user butuh beberapa role, ganti `roleId` dengan tabel penghubung `UserRole` seperti `RolePermission`. User baru belum punya role, jadi belum punya permission sampai admin memberinya role. Role yang dihapus membuat user-nya kembali tanpa role (`onDelete: SetNull`).
 
 ```ts
-// server/lib/permissions.ts
+// server/utils/permissions.ts
 // Tidak mengimpor kode server lain, jadi aman dipakai juga di frontend
 export const PERMISSIONS = [
   "todo:update",
@@ -60,9 +60,9 @@ Fitur baru cukup menambah kunci di `PERMISSIONS`, lalu admin mencentangnya di fo
 
 ```ts
 // server/lib/orpc.ts (perubahan di authed, lalu can di bawahnya)
-import type { Permission } from "#server/lib/permissions";
+import type { Permission } from "#server/utils/permissions";
 
-import { toPermissions } from "#server/lib/permissions";
+import { toPermissions } from "#server/utils/permissions";
 
 export const authed = base.use(async ({ context, next, errors }) => {
   const token = getCookie(context.reqHeaders, AUTH_COOKIE) ?? "";
@@ -110,7 +110,7 @@ Modul `role` dipakai admin untuk membuat, mengubah dan menghapus role. Schema-ny
 // server/modules/role.schema.ts
 import { z } from "zod";
 
-import { PERMISSIONS } from "#server/lib/permissions";
+import { PERMISSIONS } from "#server/utils/permissions";
 
 export const roleInputSchema = z.object({
   name: z.string().trim().min(1, "Nama role wajib diisi").max(50, "Nama role maksimal 50 karakter"),
@@ -127,9 +127,9 @@ export const roleUpdateSchema = roleInputSchema.extend(roleIdSchema.shape);
 ```ts
 // server/modules/role.ts
 import { can } from "#server/lib/orpc";
-import { toPermissions } from "#server/lib/permissions";
 import { roleIdSchema, roleInputSchema, roleUpdateSchema } from "#server/modules/role.schema";
 import { db } from "#server/prisma/db";
+import { toPermissions } from "#server/utils/permissions";
 
 type RoleWithPermissions = { id: number; name: string; permissions: { permission: string }[] };
 
@@ -193,8 +193,8 @@ Role pertama dibuat lewat seed, karena belum ada admin yang bisa membuka halaman
 
 ```ts
 // server/prisma/seed.ts
-import { PERMISSIONS } from "#server/lib/permissions";
 import { db } from "#server/prisma/db";
+import { PERMISSIONS } from "#server/utils/permissions";
 
 const ADMIN_ROLE = "Admin";
 const email = Bun.argv[2] ?? "";
@@ -387,8 +387,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { toast } from "@/components/ui/Toast";
 import { orpc } from "@/lib/orpc";
 import { setServerErrors } from "@/utils/form-errors";
-import { PERMISSIONS } from "#server/lib/permissions";
 import { roleInputSchema } from "#server/modules/role.schema";
+import { PERMISSIONS } from "#server/utils/permissions";
 
 type Role = InferRouterOutputs<typeof router>["role"]["find"];
 

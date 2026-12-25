@@ -85,11 +85,8 @@ my-app/
 └── server/                   -> #server/...
     ├── env.ts
     ├── router.ts
-    ├── lib/
-    │   ├── auth-cookie.ts
-    │   ├── jwt.ts
-    │   ├── orpc.ts
-    │   └── permissions.ts    (daftar kunci permission, dipakai juga di frontend)
+    ├── lib/                  (setup library / integrasi)
+    │   └── orpc.ts
     ├── modules/
     │   ├── attachment.ts
     │   ├── attachment.schema.ts
@@ -112,9 +109,13 @@ my-app/
     │   ├── contract.d.ts     (hasil db:emit)
     │   ├── db.ts
     │   └── seed.ts           (role Admin pertama)
-    └── routes/
-        └── rpc/
-            └── [...].ts
+    ├── routes/
+    │   └── rpc/
+    │       └── [...].ts
+    └── utils/                (helper sistem / domain)
+        ├── auth-cookie.ts
+        ├── jwt.ts
+        └── permissions.ts    (daftar kunci permission, dipakai juga di frontend)
 ```
 
 Isi tiap folder:
@@ -126,7 +127,8 @@ Isi tiap folder:
 - **`src/lib/`:** khusus setup library: client oRPC, `queryClient` dan router.
 - **`src/routes/`:** halaman, satu file per route.
 - **`server/modules/`:** procedure oRPC per fitur, digabung di `server/router.ts`.
-- **`server/lib/`:** setup oRPC: context, `base` dengan error, dan middleware.
+- **`server/lib/`:** khusus setup library dan integrasi eksternal (seperti `orpc.ts`: context, `base` dengan error, dan middleware; atau nanti `s3.ts`, `mailer.ts`).
+- **`server/utils/`:** fungsi bantu yang menyentuh aturan/logika sistem aplikasi, seperti `auth-cookie.ts`, `jwt.ts`, dan `permissions.ts`.
 
 **Paket yang dipasang.** Semua paket yang dipakai di skill ini, dipasang sekaligus. Versi tidak ditulis supaya Bun memasang yang terbaru, dengan tiga pengecualian. Paket oRPC memakai tag `@beta`, karena semua contoh di skill ini mengikuti oRPC v2 (docs resmi sekarang v2, dan tanpa tag Bun akan memasang v1). Paket Prisma dikunci ke 8.0 supaya semuanya tetap satu versi, dan `temporal-polyfill` ikut dipasang untuk tipe `temporal.*` milik Prisma 8 (jika runtime belum punya `Temporal` bawaan, impor `"temporal-polyfill/full/global"` di baris pertama `server/prisma/db.ts`). TanStack Table dikunci ke v8, karena v9 mengganti API-nya (`useReactTable` dan `getCoreRowModel` tidak ada lagi) dan [pagination.md](pagination.md) memakai v8.
 

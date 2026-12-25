@@ -13,9 +13,9 @@ import { ORPCError, os, ValidationError } from "@orpc/server";
 import { getCookie } from "@orpc/server/helpers";
 import { z } from "zod";
 
-import { AUTH_COOKIE } from "#server/lib/auth-cookie";
-import { verifyToken } from "#server/lib/jwt";
 import { db } from "#server/prisma/db";
+import { AUTH_COOKIE } from "#server/utils/auth-cookie";
+import { verifyToken } from "#server/utils/jwt";
 
 interface ServerContext extends RequestHeadersHandlerPluginContext, ResponseHeadersHandlerPluginContext {}
 
@@ -66,7 +66,7 @@ export const authed = base.use(async ({ context, next, errors }) => {
 });
 ```
 
-Isi `server/lib/auth-cookie.ts` dan `server/lib/jwt.ts` ada di [auth.md](auth.md) (Autentikasi dengan database).
+Isi `server/utils/auth-cookie.ts` dan `server/utils/jwt.ts` ada di [auth.md](auth.md) (Autentikasi dengan database).
 
 Error dilempar dengan `errors.X()` dari `base`, jadi client tahu persis error apa saja yang mungkin muncul. Schema zod di `.input()` sekaligus jadi validasi server. Middleware di `base` dipasang sebelum `.input()` di setiap procedure, jadi bisa menangkap `BAD_REQUEST` dari validasi itu dan melemparnya ulang sebagai `errors.INPUT_VALIDATION_FAILED` yang berisi pesan per field.
 

@@ -267,5 +267,5 @@ Cara kerjanya:
 - Fungsi `handleError` terpisah untuk mutation. Tulis penanganan error langsung di `onError` milik `mutationOptions`.
 - Optimistic update atau `setQueryData` manual sebelum memang perlu. `invalidateQueries` sudah cukup.
 - Menyalin data `todo` ke `useState` di halaman ubah. Isi `defaultValues` form langsung dari data query.
-- Tipe `Todo` yang ditulis ulang di frontend. Ambil dari router dengan `InferRouterOutputs`.
+- Menulis ulang `interface` atau `type` data di frontend (misalnya `interface Todo { ... }`). Ambil dari router dengan `InferRouterOutputs` / `InferRouterInputs` atau dari schema zod dengan `z.infer`.
 - Konfirmasi hapus dengan modal buatan sendiri sebelum dibutuhkan. Kalau perlu, pakai komponen dialog dari UI SDK.

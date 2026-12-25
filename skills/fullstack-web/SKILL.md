@@ -43,7 +43,7 @@ Kalau skill khusus library terpasang (`orpc`, `nitro`, `ui-sdk`, `tanstack-*`), 
 1. **Pakai yang bawaan dulu.** Bun, Web API (`fetch`, `Request`, `Response`, `URL`), React dan Tailwind sudah cukup untuk hampir semua hal. Tambah library hanya kalau docs resmi menyarankannya atau user memintanya.
 2. **Satu file dulu.** Pecah file hanya kalau sudah susah dibaca atau dipakai di dua tempat atau lebih, bukan karena “nanti mungkin”.
 3. **Abstraksi seperlunya.** Abstraksi boleh kalau membuat maksud kode lebih jelas atau menghapus kode yang berulang. Hindari layer service, repository, factory atau dependency injection yang cuma membungkus satu pemakaian.
-4. **Tipe secukupnya.** Biarkan TypeScript menebak tipe. Tulis tipe hanya di batas: input dari luar, props, dan nilai balik fungsi yang diekspor.
+4. **Tipe secukupnya.** Biarkan TypeScript menebak tipe. Tulis tipe hanya di batas: input dari luar, props, dan nilai balik fungsi yang diekspor. Tipe data server atau form tidak ditulis ulang manual dengan `interface`/`type` — selalu ambil dari router oRPC (`InferRouterOutputs<typeof router>`, `InferRouterInputs<typeof router>`) atau dari schema zod (`z.infer<typeof ...Schema>`).
 5. **Tidak ada kode untuk nanti.** Tidak ada opsi, config, flag, atau abstraksi yang belum dipakai sekarang.
 6. **Error naik ke batas.** Tangkap error di satu tempat per batas, bukan `try/catch` di setiap fungsi (lihat Error handling).
 7. **Jelas lebih penting dari singkat.** Pakai nama yang menjelaskan konteks dan alur yang mudah diikuti. Hindari trik, one-liner yang dipadatkan, dan penyederhanaan yang terlalu agresif sampai maksudnya hilang.

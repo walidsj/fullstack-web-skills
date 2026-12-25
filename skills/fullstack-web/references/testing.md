@@ -7,10 +7,10 @@ Pakai `bun test`, taruh file `.test.ts` di sebelah file yang diuji, dan uji logi
 import { call } from "@orpc/server";
 import { expect, test } from "bun:test";
 
-import { AUTH_COOKIE } from "#server/lib/auth-cookie";
-import { signToken } from "#server/lib/jwt";
 import { todoRouter } from "#server/modules/todo";
 import { db } from "#server/prisma/db";
+import { AUTH_COOKIE } from "#server/utils/auth-cookie";
+import { signToken } from "#server/utils/jwt";
 
 test("create ditolak tanpa token", async () => {
   const input = { title: "Belajar oRPC" };

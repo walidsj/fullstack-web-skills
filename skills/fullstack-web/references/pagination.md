@@ -175,7 +175,7 @@ export function DataTable<TData>({ table }: { table: TanStackTable<TData> }) {
 }
 ```
 
-Di halaman, kolom ditulis di luar komponen dengan `createColumnHelper`, supaya tidak dibuat ulang setiap render. State pagination diambil dari URL (`page` mulai dari 1, `pageIndex` mulai dari 0), dan perubahan dari tabel ditulis balik ke URL lewat `functionalUpdate`. `rowCount` dari total di server membuat tabel tahu jumlah halamannya.
+Di halaman, kolom ditulis di luar komponen dengan `createColumnHelper`, supaya tidak dibuat ulang setiap render. Tipe barisnya diambil langsung dari router (`InferRouterOutputs<typeof router>["note"]["list"]["items"][number]`), bukan ditulis ulang dengan `interface`. State pagination diambil dari URL (`page` mulai dari 1, `pageIndex` mulai dari 0), dan perubahan dari tabel ditulis balik ke URL lewat `functionalUpdate`. `rowCount` dari total di server membuat tabel tahu jumlah halamannya.
 
 ```tsx
 // src/routes/_authed/notes.tsx  ->  halaman /notes
@@ -258,5 +258,6 @@ Form tambah dan ubah sama polanya dengan `TodoForm` di [crud.md](crud.md), cukup
 - Menyimpan halaman dan kata pencarian di `useState`. Taruh di URL lewat `validateSearch`.
 - Memakai `getPaginationRowModel` untuk data dari server. Itu memotong data di browser; dengan `manualPagination` cukup `getCoreRowModel`.
 - Menulis tabel HTML sendiri di setiap halaman. Pakai `DataTable` dan cukup definisikan kolomnya.
+- Menulis ulang `interface` atau `type` baris tabel secara manual (misalnya `interface NoteRow { ... }`) untuk `createColumnHelper`. Ambil langsung dari `InferRouterOutputs<typeof router>` atau `z.infer<typeof ...Schema>`.
 - Mengecek pemilik setelah data diambil (`if (note.userId !== user.id)`). Masukkan `userId` langsung ke `where`.
 - Menerima `userId` dari input client. Ambil dari `context.user`.
